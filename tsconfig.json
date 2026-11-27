@@ -13,6 +13,7 @@
     // "lib": ["esnext"],
     "types": ["node"],
     // and npm install -D @types/node
+    "moduleResolution":"bundler",
 
     // Other Outputs
     "sourceMap": true,
@@ -30,5 +31,7 @@
     // "noUnusedParameters": true,
     // "noFallthroughCasesInSwitch": true,
     // "noPropertyAccessFromIndexSignature": true,
-  }
+  },
+  "include":["src/**/*"],
+  "exclude":["node_modules,dist"]
 }

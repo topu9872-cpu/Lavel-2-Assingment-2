@@ -1,11 +1,11 @@
 import express from "express";
-
+import cors from 'cors'
 const app = express();
-const PORT = 5000;
+app.use(cors({origin:['http://localhost:3000']}))
+app.use(express.json())
 app.get("/", async (req, res) => {
-  res.json({ message: "This is a root" });
+  res.json({ message: "This is a root point" });
 });
 
-app.listen(PORT, () => {
-  console.log(`server is runnig on ${PORT}`);
-});
+
+export default app

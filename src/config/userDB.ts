@@ -16,7 +16,11 @@ password VARCHAR(300) NOT NULL,
 
 
 export const initDB=async()=>{
-
+try {
     await pool.query(create_user)
     console.log('data base created successfully!')
+    
+} catch (error) {
+    console.error(error)
+}
 }

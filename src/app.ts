@@ -1,11 +1,12 @@
 import express from "express";
-import cors from 'cors'
+import cors from "cors";
+import helmet from "helmet";
+import userRouter from "./auth/auth.route";
 const app = express();
-app.use(cors({origin:['http://localhost:3000']}))
-app.use(express.json())
-app.get("/", async (req, res) => {
-  res.json({ message: "This is a root point" });
-});
+app.use(cors({ origin: ["http://localhost:3000"] }));
+app.use(express.json());
+app.use(helmet());
+app.use(express.urlencoded({ extended: true }));
+app.use("/api/v1/users", userRouter);
 
-
-export default app
+export default app;

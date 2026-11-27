@@ -1,12 +1,12 @@
 import app from "./app";
 import config from "./config/env";
-import { initDB } from "./config/userDB";
 
-
-
-const server =async() => {
+const server = async () => {
   try {
-    initDB()
+    app.get("/", async (_req, res) => {
+      res.json({ message: "This is a root point", success: true });
+    });
+
     app.listen(config.PORT, () => {
       console.log(`server is runnig on ${config.PORT}`);
     });
@@ -14,4 +14,4 @@ const server =async() => {
     console.error(error);
   }
 };
-server()
+server();

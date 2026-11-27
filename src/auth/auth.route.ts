@@ -1,6 +1,9 @@
 import { Router } from "express";
-import { userController } from "./auth.controller";
- const router=Router()
-router.post('/register',userController)
+import { userLoginController, userRegisterController } from "./auth.controller";
+import { refreshToken } from "../utils/jwtHelper";
+const router = Router();
+router.post("/signup", userRegisterController);
+router.post("/login", userLoginController);
+router.post("/refresh", refreshToken);
 
-export default router
+export default router;

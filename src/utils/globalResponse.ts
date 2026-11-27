@@ -1,13 +1,15 @@
-export const golbasResponse = async (
-  res: any,
-  massage: string,
+import type { Response } from "express";
+
+export const golbasResponse = (
+  res: Response,
+  message: string,
   status: number,
-  boolean: boolean,
+  success: boolean,
   data?: any,
 ) => {
-  res.status(status).json({
-    massage: massage,
-    success: boolean,
-    data: data,
+  return res.status(status).json({
+    message,
+    success,
+    data,
   });
 };

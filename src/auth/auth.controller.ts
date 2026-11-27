@@ -1,11 +1,10 @@
 import type { RequestHandler } from "express";
-import { userService } from "./auth.service";
+import { userLoginService, userRegisterService } from "./auth.service";
 import { golbasResponse } from "../utils/globalResponse";
 import { userShema } from "../validators/user.validators";
 
-export const userController: RequestHandler = async (req, res) => {
+export const userRegisterController: RequestHandler = async (req, res) => {
   try {
-      console.log("BODY:", req.body);
     const validation = userShema.safeParse(req.body);
 
     if (!validation.success) {
@@ -18,7 +17,7 @@ export const userController: RequestHandler = async (req, res) => {
       );
     }
 
-    const result = await userService(validation.data);
+    const result = await userRegisterService(validation.data);
 
     return golbasResponse(
       res,
@@ -29,5 +28,37 @@ export const userController: RequestHandler = async (req, res) => {
     );
   } catch (error) {
     return golbasResponse(res, "faild to registered user", 500, false, error);
+  }
+};
+
+export const userLoginController: RequestHandler = async (req, res) => {
+  try {
+    const { result, token, refresh_token } = await userLoginService(
+      res,
+      req.body,
+    );
+
+    if (!result || result.rows.length === 0 || !token) {
+      return golbasResponse(res, "Invalid email or password", 401, false);
+    }
+
+res.cookie('refresh_token',refresh_token,{
+  httpOnly:true,
+  sameSite:'lax',
+  maxAge:10*24*60*60*1000,
+  // secure:false in producation will be: true
+})
+
+    return golbasResponse(res, "User login successfully", 200, true, {
+      user: {
+        id: result.rows[0].id,
+        name: result.rows[0].name,
+        email: result.rows[0].email,
+        role: result.rows[0].role,
+      },
+      token,
+    });
+  } catch (error: any) {
+    return golbasResponse(res, "faild to login user", 500, false, error);
   }
 };

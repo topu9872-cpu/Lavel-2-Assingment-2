@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
 import { golbasResponse } from "../utils/globalResponse";
 import { eventValidation } from "../validators/event.validators";
-import { eventCreateService } from "./even.service";
+import { eventCreateService, getAllEventsService } from "./even.service";
 export const eventCreateController: RequestHandler = async (req, res) => {
   try {
     const validation = eventValidation.safeParse(req.body);
@@ -27,7 +27,36 @@ export const eventCreateController: RequestHandler = async (req, res) => {
     }
 
     return golbasResponse(res, "Event created successfully", 201, true, result);
-  } catch (error) {
-    return golbasResponse(res, "", 500, false, error);
+  } catch (error: any) {
+    return golbasResponse(res, error.message, 500, false, error);
+  }
+};
+
+export const getAllEventsController: RequestHandler = async (req, res) => {
+  try {
+   const search = req.query.search
+  ? String(req.query.search)
+  : undefined;
+
+const sortBy = req.query.sortBy
+  ? String(req.query.sortBy)
+  : undefined;
+
+    const result = await getAllEventsService(res, search, sortBy);
+    console.log(result)
+    if (!("rowCount" in result)) return;
+    if (result.rowCount === 0) {
+      return golbasResponse(res, "not found this item", 200, true, []);
+    }
+
+    return golbasResponse(
+      res,
+      "Events retrieved successfully",
+      200,
+      true,
+      result.rows,
+    );
+  } catch (error: any) {
+    return golbasResponse(res, error.message, 500, false, error);
   }
 };

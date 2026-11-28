@@ -48,7 +48,8 @@ export const userLoginService = async (res: Response, body: any) => {
     }
     const payload = {
       id: result.rows[0].id,
-      role:result.rows[0].role,
+      name: result.rows[0].name,
+      role: result.rows[0].role,
       email: result.rows[0].email,
     };
     const token = await jwtHelper(payload);

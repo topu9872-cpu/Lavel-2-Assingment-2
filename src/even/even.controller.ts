@@ -1,7 +1,11 @@
 import type { RequestHandler } from "express";
 import { golbasResponse } from "../utils/globalResponse";
 import { eventValidation } from "../validators/event.validators";
-import { eventCreateService, getAllEventsService } from "./even.service";
+import {
+  eventCreateService,
+  getAllEventsService,
+  getEvetntByIdService,
+} from "./even.service";
 export const eventCreateController: RequestHandler = async (req, res) => {
   try {
     const validation = eventValidation.safeParse(req.body);
@@ -15,12 +19,16 @@ export const eventCreateController: RequestHandler = async (req, res) => {
       );
     }
 
-    const organizer_id = (req as any).user.id;
+    const organizer_info = (req as any).user;
     const organizer_role = (req as any).user.role;
     if (organizer_role !== "organizer") {
       return golbasResponse(res, "you are Forbidden", 403, false);
     }
-    const result = await eventCreateService(res, validation.data, organizer_id);
+    const result = await eventCreateService(
+      res,
+      validation.data,
+      organizer_info,
+    );
     if (res.headersSent) return;
     if (!("rowCount" in result) || result.rowCount === 0) {
       return golbasResponse(res, "Failed to create event", 400, false);
@@ -34,16 +42,12 @@ export const eventCreateController: RequestHandler = async (req, res) => {
 
 export const getAllEventsController: RequestHandler = async (req, res) => {
   try {
-   const search = req.query.search
-  ? String(req.query.search)
-  : undefined;
+    const search = req.query.search ? String(req.query.search) : undefined;
 
-const sortBy = req.query.sortBy
-  ? String(req.query.sortBy)
-  : undefined;
+    const sortBy = req.query.sortBy ? String(req.query.sortBy) : undefined;
 
     const result = await getAllEventsService(res, search, sortBy);
-    console.log(result)
+    console.log(result);
     if (!("rowCount" in result)) return;
     if (result.rowCount === 0) {
       return golbasResponse(res, "not found this item", 200, true, []);
@@ -54,6 +58,26 @@ const sortBy = req.query.sortBy
       "Events retrieved successfully",
       200,
       true,
+      result.rows,
+    );
+  } catch (error: any) {
+    return golbasResponse(res, error.message, 500, false, error);
+  }
+};
+
+export const getEvetntByIdController: RequestHandler = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await getEvetntByIdService(res, Number(id));
+    if (!("rowCount" in result)) return;
+    if (result.rowCount === 0) {
+      return golbasResponse(res, "This item is not found", 200, false, []);
+    }
+    return golbasResponse(
+      res,
+      "Event retrieved successfully",
+      500,
+      false,
       result.rows,
     );
   } catch (error: any) {

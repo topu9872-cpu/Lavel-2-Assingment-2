@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 import { golbasResponse } from "../utils/globalResponse";
 import { eventValidation } from "../validators/event.validators";
 import {
+  deleteEventService,
   eventCreateService,
   getAllEventsService,
   getEvetntByIdService,
@@ -30,7 +31,6 @@ export const eventCreateController: RequestHandler = async (req, res) => {
     if (!("rowCount" in result) || result.rowCount === 0) {
       return golbasResponse(res, "Failed to create event", 400, false);
     }
-
     return golbasResponse(res, "Event created successfully", 201, true, result);
   } catch (error: any) {
     return golbasResponse(res, error.message, 500, false, error);
@@ -99,15 +99,31 @@ export const updateEventController: RequestHandler = async (req, res) => {
     const result = await updateEventService(req.body, Number(id), organizer_id);
 
     if (result.rows[0].length === 0) {
-      return golbasResponse(
-        res,
-        "Event not found",
-        404,
-        false,
-      );
+      return golbasResponse(res, "Event not found", 404, false);
     }
 
     return golbasResponse(res, "Event updated successfully", 200, true, result);
+  } catch (error: any) {
+    return golbasResponse(res, error.message, 500, false, error);
+  }
+};
+
+export const deleteEventController: RequestHandler = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const eventId = Number(id);
+    const organizer_id = (req as any).user.id;
+
+    if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
+      return golbasResponse(res, "Invalid event ID", 400, false);
+    }
+
+    const result = await deleteEventService(eventId, organizer_id);
+    console.log(result);
+    if (result.rowCount === 0) {
+      return golbasResponse(res, "Event not found", 404, false);
+    }
+    return golbasResponse(res, "Event deleted successfully", 200, true, null);
   } catch (error: any) {
     return golbasResponse(res, error.message, 500, false, error);
   }

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  deleteEventController,
   eventCreateController,
   getAllEventsController,
   getEvetntByIdController,
@@ -13,6 +14,6 @@ router.post("/", varifyToken, eventCreateController);
 router.get("/", getAllEventsController);
 router.get("/:id", getEvetntByIdController);
 router.patch("/:id", varifyToken,updateEventController)
-// router.delete('/:id')
+router.delete("/:id", varifyToken,deleteEventController)
 
 export default router;

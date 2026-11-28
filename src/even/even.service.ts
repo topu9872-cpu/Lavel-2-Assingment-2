@@ -77,11 +77,10 @@ export const getEvetntByIdService = async (res: Response, id: number) => {
 };
 
 export const updateEventService = async (
-
   body: UpdateEvent,
   id: number,
   organizer_id: number,
-):Promise<QueryResult > => {
+): Promise<QueryResult> => {
   try {
     const { title, description, category, date, location, total_seats, price } =
       body;
@@ -113,9 +112,24 @@ export const updateEventService = async (
       ],
     );
 
-  
     return result;
   } catch (error: any) {
-    throw error.message
+    throw error.message;
+  }
+};
+
+export const deleteEventService = async (id: number, organizer_id: number) => {
+  try {
+    const result = await pool.query(
+      `
+  DELETE FROM events WHERE id=$1 AND organizer_id=$2 RETURNING *
+  `,
+      [id, organizer_id],
+    );
+
+    return result;
+  } catch (error: any) {
+    console.error("error from service:", error.message);
+    throw error.message;
   }
 };

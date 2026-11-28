@@ -1,37 +1,27 @@
 import type { Response } from "express";
 import { golbasResponse } from "../utils/globalResponse";
-import type { Event } from "../types/Events";
+import type { Event, UpdateEvent } from "../types/Events";
 import { pool } from "../config/db";
-
-interface Organizer_info {
-  id: number;
-  name: string;
-  email: string;
-}
+import type { QueryResult } from "pg";
 
 export const eventCreateService = async (
   res: Response,
   body: Event,
-  organizer_info: Organizer_info,
+  organizer_id: number,
 ) => {
   try {
-    const { id, name, email } = organizer_info;
     const { title, description, category, date, location, total_seats, price } =
       body;
 
     const result = await pool.query(
       `
-    INSERT INTO events(
-      title, description, category, date, location,
-      total_seats, available_seats, price, organizer_id
-    )
-    VALUES($1,$2,$3,$4,$5,$6,$6,$7,$8)
-    RETURNING *, JSONB_BUILD_OBJECT(
-    'id', $8,
-    'name', $9,
-    'email', $10
-    ) AS organizer
-  `,
+        INSERT INTO events(
+          title, description, category, date, location,
+          total_seats, available_seats, price, organizer_id
+        )
+        VALUES($1,$2,$3,$4,$5,$6,$6,$7,$8)
+        RETURNING *
+      `,
       [
         title,
         description,
@@ -40,17 +30,15 @@ export const eventCreateService = async (
         location,
         total_seats,
         price,
-        id,
-        name,
-        email,
+        organizer_id,
       ],
     );
+
     return result;
   } catch (error: any) {
     return golbasResponse(res, error.message, 500, false, error);
   }
 };
-
 export const getAllEventsService = async (
   res: Response,
   search?: string,
@@ -74,13 +62,60 @@ export const getAllEventsService = async (
   }
 };
 
-export const getEvetntByIdService = async (res: Response, id:number) => {
+export const getEvetntByIdService = async (res: Response, id: number) => {
   try {
-const result =await pool.query(`
+    const result = await pool.query(
+      `
   SELECT * FROM events WHERE id=$1
-  `,[id])
-return result
+  `,
+      [id],
+    );
+    return result;
   } catch (error: any) {
     return golbasResponse(res, error.message, 500, false, error);
+  }
+};
+
+export const updateEventService = async (
+
+  body: UpdateEvent,
+  id: number,
+  organizer_id: number,
+):Promise<QueryResult > => {
+  try {
+    const { title, description, category, date, location, total_seats, price } =
+      body;
+
+    const result = await pool.query(
+      `
+  UPDATE events SET 
+  title=COALESCE($1, title),
+   description=COALESCE($2, description),
+    category=COALESCE($3, category), 
+    date=COALESCE($4, date),
+   location=COALESCE($5, location),
+    total_seats=COALESCE($6, total_seats),
+     price=COALESCE($7, price),
+     updated_at=CURRENT_TIMESTAMP
+     WHERE id=$8 AND organizer_id=$9
+     RETURNING *
+  `,
+      [
+        title ?? null,
+        description ?? null,
+        category ?? null,
+        date ?? null,
+        location ?? null,
+        total_seats ?? null,
+        price ?? null,
+        id,
+        organizer_id,
+      ],
+    );
+
+  
+    return result;
+  } catch (error: any) {
+    throw error.message
   }
 };

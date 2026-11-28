@@ -3,6 +3,7 @@ import {
   eventCreateController,
   getAllEventsController,
   getEvetntByIdController,
+  updateEventController,
 } from "./even.controller";
 import { varifyToken } from "../middleware/auth.middleware";
 
@@ -11,7 +12,7 @@ const router = Router();
 router.post("/", varifyToken, eventCreateController);
 router.get("/", getAllEventsController);
 router.get("/:id", getEvetntByIdController);
-// router.patch('/:id')
+router.patch("/:id", varifyToken,updateEventController)
 // router.delete('/:id')
 
 export default router;

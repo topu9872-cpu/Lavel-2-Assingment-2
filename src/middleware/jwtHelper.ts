@@ -3,7 +3,7 @@ import config from "../config/env";
 
 export const jwtHelper = async (payload: JwtPayload) => {
   return jwt.sign(payload, config.JWT as string, {
-    expiresIn: "1h",
+    expiresIn: "3h",
   });
 };
 

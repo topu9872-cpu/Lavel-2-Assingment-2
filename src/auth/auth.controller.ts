@@ -17,7 +17,7 @@ export const userRegisterController: RequestHandler = async (req, res) => {
       );
     }
 
-    const result = await userRegisterService(validation.data);
+    const result = await userRegisterService(res, validation.data);
 
     return golbasResponse(
       res,
@@ -33,21 +33,23 @@ export const userRegisterController: RequestHandler = async (req, res) => {
 
 export const userLoginController: RequestHandler = async (req, res) => {
   try {
-    const { result, token, refresh_token } = await userLoginService(
-      res,
-      req.body,
-    );
+    const data = (await userLoginService(res, req.body)) || {};
+
+    if (!("result" in data)) {
+      return;
+    }
+    const { result, token, refresh_token } = data;
 
     if (!result || result.rows.length === 0 || !token) {
       return golbasResponse(res, "Invalid email or password", 401, false);
     }
 
-res.cookie('refresh_token',refresh_token,{
-  httpOnly:true,
-  sameSite:'lax',
-  maxAge:10*24*60*60*1000,
-  // secure:false in producation will be: true
-})
+    res.cookie("refresh_token", refresh_token, {
+      httpOnly: true,
+      sameSite: "lax",
+      maxAge: 10 * 24 * 60 * 60 * 1000,
+      // secure:false in producation will be: true
+    });
 
     return golbasResponse(res, "User login successfully", 200, true, {
       user: {

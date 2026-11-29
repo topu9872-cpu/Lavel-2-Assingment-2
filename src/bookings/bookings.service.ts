@@ -2,6 +2,7 @@ import type { bookingsBody } from "../types/Bookings";
 import { pool } from "../config/db";
 import { globalResponse } from "../utils/globalResponse";
 import type { Response } from "express";
+import type { QueryResult } from "pg";
 
 export const bookingsCreateService = async (
   res: Response,
@@ -29,10 +30,18 @@ export const bookingsCreateService = async (
       [tickets_booked, event_id],
     );
     const event = await pool.query(
-      `SELECT available_seats FROM events WHERE id=$1`,
+      `SELECT available_seats, organizer_id FROM events WHERE id=$1`,
       [event_id],
     );
 
+    if (Number(event.rows[0].organizer_id) === Number(attendee_id)) {
+      return globalResponse(
+        res,
+        "Organizer cannot book their own event you are Forbidden",
+        403,
+        false,
+      );
+    }
     if (event.rows.length === 0) {
       return globalResponse(res, "Event not found", 400, false);
     }
@@ -47,6 +56,24 @@ export const bookingsCreateService = async (
     return result;
   } catch (error: any) {
     console.error(error);
+    throw error;
+  }
+};
+
+export const getSpasicUserBookingsService = async (
+  res: Response,
+  attendee_id: number,
+): Promise<QueryResult> => {
+  try {
+    const result = await pool.query(
+      `
+        SELECT * FROM bookings WHERE attendee_id=$1 ORDER BY created_at DESC
+        `,
+      [attendee_id],
+    );
+
+    return result;
+  } catch (error: any) {
     throw error;
   }
 };

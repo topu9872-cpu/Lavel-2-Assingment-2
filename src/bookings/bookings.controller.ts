@@ -1,6 +1,9 @@
 import type { RequestHandler } from "express";
 import { globalResponse } from "../utils/globalResponse";
-import { bookingsCreateService } from "./bookings.service";
+import {
+  bookingsCreateService,
+  getSpasicUserBookingsService,
+} from "./bookings.service";
 import { bookingsValidation } from "../validators/bookings.validators";
 import type { bookingsBody } from "../types/Bookings";
 
@@ -24,7 +27,7 @@ export const bookingsCreateController: RequestHandler = async (req, res) => {
     }
 
     if (attendee_role !== "attendee" && attendee_role !== "organizer") {
-      return globalResponse(res, "You are Forbidden", 403, false, []);
+      return globalResponse(res, "You are Unauthorized", 403, false, []);
     }
 
     const result = await bookingsCreateService(
@@ -45,6 +48,26 @@ export const bookingsCreateController: RequestHandler = async (req, res) => {
     );
   } catch (error: any) {
     console.error(error);
+    return globalResponse(res, error.massage, 500, false, []);
+  }
+};
+
+export const getSpasicUserBookingsController: RequestHandler = async (
+  req,
+  res,
+) => {
+  try {
+    const attendee_id = 1 || (req as any).user.id;
+
+    const result = await getSpasicUserBookingsService(res, attendee_id);
+    return globalResponse(
+      res,
+      "Bookings retrieved successfully",
+      200,
+      true,
+      result.rows
+    );
+  } catch (error: any) {
     return globalResponse(res, error.massage, 500, false, []);
   }
 };

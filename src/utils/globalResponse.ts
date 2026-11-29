@@ -1,6 +1,6 @@
 import type { Response } from "express";
 
-export const golbasResponse = (
+export const globalResponse = (
   res: Response,
   message: string,
   status: number,

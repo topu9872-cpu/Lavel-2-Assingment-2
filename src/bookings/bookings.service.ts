@@ -1,0 +1,52 @@
+import type { bookingsBody } from "../types/Bookings";
+import { pool } from "../config/db";
+import { globalResponse } from "../utils/globalResponse";
+import type { Response } from "express";
+
+export const bookingsCreateService = async (
+  res: Response,
+  data: bookingsBody,
+  attendee_id: number,
+) => {
+  try {
+    const { event_id, tickets_booked } = data;
+    const result = await pool.query(
+      `
+    INSERT INTO bookings(
+    event_id,
+    attendee_id,
+    tickets_booked,
+    total_price
+
+    ) SELECT id ,$2,$3,price * $3:: INTEGER FROM events WHERE id=$1 RETURNING *
+    `,
+      [event_id, attendee_id, tickets_booked],
+    );
+    await pool.query(
+      `UPDATE events
+   SET available_seats = available_seats - $1
+   WHERE id = $2`,
+      [tickets_booked, event_id],
+    );
+    const event = await pool.query(
+      `SELECT available_seats FROM events WHERE id=$1`,
+      [event_id],
+    );
+
+    if (event.rows.length === 0) {
+      return globalResponse(res, "Event not found", 400, false);
+    }
+
+    if (Number(event.rows[0].available_seats) === 0) {
+      return globalResponse(res, "All tickets sold out", 400, false);
+    }
+
+    if (Number(event.rows[0].available_seats) < tickets_booked) {
+      return globalResponse(res, "Not enough tickets available", 400, false);
+    }
+    return result;
+  } catch (error: any) {
+    console.error(error);
+    throw error;
+  }
+};

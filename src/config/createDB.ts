@@ -25,8 +25,18 @@ price NUMERIC(10,2) NOT NULL,
 organizer_id INTEGER NOT NULL REFERENCES users(id),
 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
-)
+);
 
+CREATE TABLE IF NOT EXISTS bookings(
+id SERIAL PRIMARY KEY,
+event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE RESTRICT,
+attendee_id INTEGER NOT NULL,
+tickets_booked INTEGER NOT NULL CHECK (tickets_booked>0),
+total_price NUMERIC(10,2) NOT NULL CHECK (total_price>=0),
+status VARCHAR(10) NOT NULL DEFAULT 'confirmed' CHECK (status IN ('cancelled','confirmed')),
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+)
 `;
 
 export const initDB = async () => {

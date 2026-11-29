@@ -1,5 +1,5 @@
 import type { Response } from "express";
-import { golbasResponse } from "../utils/globalResponse";
+import { globalResponse } from "../utils/globalResponse";
 import type { Event, UpdateEvent } from "../types/Events";
 import { pool } from "../config/db";
 import type { QueryResult } from "pg";
@@ -36,7 +36,7 @@ export const eventCreateService = async (
 
     return result;
   } catch (error: any) {
-    return golbasResponse(res, error.message, 500, false, error);
+    return globalResponse(res, error.message, 500, false, error);
   }
 };
 export const getAllEventsService = async (
@@ -58,7 +58,7 @@ export const getAllEventsService = async (
     );
     return result;
   } catch (error: any) {
-    return golbasResponse(res, error.message, 500, false, error);
+    return globalResponse(res, error.message, 500, false, error);
   }
 };
 
@@ -72,7 +72,7 @@ export const getEvetntByIdService = async (res: Response, id: number) => {
     );
     return result;
   } catch (error: any) {
-    return golbasResponse(res, error.message, 500, false, error);
+    return globalResponse(res, error.message, 500, false, error);
   }
 };
 

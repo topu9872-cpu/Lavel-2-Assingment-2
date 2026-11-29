@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 import config from "../config/env";
-import { golbasResponse } from "../utils/globalResponse";
+import { globalResponse } from "../utils/globalResponse";
 import jwt from "jsonwebtoken";
 
 export const varifyToken: RequestHandler = async (req, res, next) => {
@@ -9,13 +9,13 @@ export const varifyToken: RequestHandler = async (req, res, next) => {
 
     const token = authHeader?.split(" ")[1];
     if (!token) {
-      return golbasResponse(res, "Token required", 401, false);
+      return globalResponse(res, "Token required", 401, false);
     }
 
     const decoded = jwt.verify(token, config.JWT as string);
 
     if (typeof decoded === "string") {
-      return golbasResponse(res, "Invalid token", 401, false);
+      return globalResponse(res, "Invalid token", 401, false);
     }
 
     (req as any).user = {
@@ -25,6 +25,6 @@ export const varifyToken: RequestHandler = async (req, res, next) => {
 
     next();
   } catch (error) {
-    return golbasResponse(res, "faild to login user", 500, false, error);
+    return globalResponse(res, "faild to login user", 500, false, error);
   }
 };

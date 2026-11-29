@@ -1,0 +1,50 @@
+import type { RequestHandler } from "express";
+import { globalResponse } from "../utils/globalResponse";
+import { bookingsCreateService } from "./bookings.service";
+import { bookingsValidation } from "../validators/bookings.validators";
+import type { bookingsBody } from "../types/Bookings";
+
+export const bookingsCreateController: RequestHandler = async (req, res) => {
+  try {
+    const data = bookingsValidation.safeParse(req.body);
+
+    const attendee_id = (req as any).user.id;
+    const attendee_role = (req as any).user.role;
+    if (!data.success) {
+      return globalResponse(
+        res,
+        "validation failed",
+        400,
+        false,
+        data.error.issues,
+      );
+    }
+    if (!attendee_id) {
+      return globalResponse(res, "Not Found", 404, false);
+    }
+
+    if (attendee_role !== "attendee" && attendee_role !== "organizer") {
+      return globalResponse(res, "You are Forbidden", 403, false, []);
+    }
+
+    const result = await bookingsCreateService(
+      res,
+      data.data as bookingsBody,
+      attendee_id,
+    );
+    if (!("rowCount" in result)) return;
+    if (result.rowCount === 0) {
+      return globalResponse(res, "Failed to book tickets", 400, false, []);
+    }
+    return globalResponse(
+      res,
+      "Tickets booked successfully",
+      201,
+      true,
+      result.rows[0],
+    );
+  } catch (error: any) {
+    console.error(error);
+    return globalResponse(res, error.massage, 500, false, []);
+  }
+};

@@ -2,7 +2,7 @@ import type { Response } from "express";
 import { pool } from "../config/db";
 import type { User } from "../types/User";
 import { comparePassword, hashPassword } from "../utils/hashPassword";
-import { golbasResponse } from "../utils/globalResponse";
+import { globalResponse } from "../utils/globalResponse";
 import { jwtHelper, refreshToken } from "../middleware/jwtHelper";
 
 export const userRegisterService = async (res: Response, body: User) => {
@@ -20,7 +20,7 @@ export const userRegisterService = async (res: Response, body: User) => {
     );
     return result;
   } catch (error: any) {
-    return golbasResponse(res, error.massage, 500, false, error);
+    return globalResponse(res, error.massage, 500, false, error);
   }
 };
 
@@ -57,6 +57,6 @@ export const userLoginService = async (res: Response, body: any) => {
 
     return { result, token, refresh_token };
   } catch (error: any) {
-    return golbasResponse(res, error.massage, 500, false, error);
+    return globalResponse(res, error.massage, 500, false, error);
   }
 };

@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 import { userLoginService, userRegisterService } from "./auth.service";
-import { golbasResponse } from "../utils/globalResponse";
+import { globalResponse } from "../utils/globalResponse";
 import { userShema } from "../validators/user.validators";
 
 export const userRegisterController: RequestHandler = async (req, res) => {
@@ -8,7 +8,7 @@ export const userRegisterController: RequestHandler = async (req, res) => {
     const validation = userShema.safeParse(req.body);
 
     if (!validation.success) {
-      return golbasResponse(
+      return globalResponse(
         res,
         "Validation failed",
         400,
@@ -19,7 +19,7 @@ export const userRegisterController: RequestHandler = async (req, res) => {
 
     const result = await userRegisterService(res, validation.data);
 
-    return golbasResponse(
+    return globalResponse(
       res,
       "User registered successfully",
       201,
@@ -27,7 +27,7 @@ export const userRegisterController: RequestHandler = async (req, res) => {
       result,
     );
   } catch (error) {
-    return golbasResponse(res, "faild to registered user", 500, false, error);
+    return globalResponse(res, "faild to registered user", 500, false, error);
   }
 };
 
@@ -41,7 +41,7 @@ export const userLoginController: RequestHandler = async (req, res) => {
     const { result, token, refresh_token } = data;
 
     if (!result || result.rows.length === 0 || !token) {
-      return golbasResponse(res, "Invalid email or password", 401, false);
+      return globalResponse(res, "Invalid email or password", 401, false);
     }
 
     res.cookie("refresh_token", refresh_token, {
@@ -51,7 +51,7 @@ export const userLoginController: RequestHandler = async (req, res) => {
       // secure:false in producation will be: true
     });
 
-    return golbasResponse(res, "User login successfully", 200, true, {
+    return globalResponse(res, "User login successfully", 200, true, {
       user: {
         id: result.rows[0].id,
         name: result.rows[0].name,
@@ -61,6 +61,6 @@ export const userLoginController: RequestHandler = async (req, res) => {
       token,
     });
   } catch (error: any) {
-    return golbasResponse(res, "faild to login user", 500, false, error);
+    return globalResponse(res, "faild to login user", 500, false, error);
   }
 };

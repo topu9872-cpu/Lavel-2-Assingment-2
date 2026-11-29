@@ -1,12 +1,12 @@
 import type { RequestHandler } from "express";
-import { globalResponse } from "../utils/globalResponse";
+import { globalResponse } from "../../utils/globalResponse";
 import {
   bookingsCreateService,
   cancelBookingsService,
   getSpasicUserBookingsService,
 } from "./bookings.service";
-import { bookingsValidation } from "../validators/bookings.validators";
-import type { bookingsBody } from "../types/Bookings";
+import { bookingsValidation } from "../../validators/bookings.validators";
+import type { bookingsBody } from "../../types/Bookings";
 
 export const bookingsCreateController: RequestHandler = async (req, res) => {
   try {

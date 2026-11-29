@@ -1,9 +1,9 @@
 import type { Response } from "express";
-import { pool } from "../config/db";
-import type { User } from "../types/User";
-import { comparePassword, hashPassword } from "../utils/hashPassword";
-import { globalResponse } from "../utils/globalResponse";
-import { jwtHelper, refreshToken } from "../middleware/jwtHelper";
+import { pool } from "../../config/db";
+import type { User } from "../../types/User";
+import { comparePassword, hashPassword } from "../../utils/hashPassword";
+import { globalResponse } from "../../utils/globalResponse";
+import { jwtHelper, refreshToken } from "../../middleware/jwtHelper";
 
 export const userRegisterService = async (res: Response, body: User) => {
   try {

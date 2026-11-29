@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
 import { userLoginService, userRegisterService } from "./auth.service";
-import { globalResponse } from "../utils/globalResponse";
-import { userShema } from "../validators/user.validators";
+import { globalResponse } from "../../utils/globalResponse";
+import { userShema } from "../../validators/user.validators";
 
 export const userRegisterController: RequestHandler = async (req, res) => {
   try {

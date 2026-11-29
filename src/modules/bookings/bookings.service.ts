@@ -1,6 +1,6 @@
-import type { bookingsBody } from "../types/Bookings";
-import { pool } from "../config/db";
-import { globalResponse } from "../utils/globalResponse";
+import type { bookingsBody } from "../../types/Bookings";
+import { pool } from "../../config/db";
+import { globalResponse } from "../../utils/globalResponse";
 import type { Response } from "express";
 import type { QueryResult } from "pg";
 

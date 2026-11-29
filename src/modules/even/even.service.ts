@@ -1,7 +1,7 @@
 import type { Response } from "express";
-import { globalResponse } from "../utils/globalResponse";
-import type { Event, UpdateEvent } from "../types/Events";
-import { pool } from "../config/db";
+import { globalResponse } from "../../utils/globalResponse";
+import type { Event, UpdateEvent } from "../../types/Events";
+import { pool } from "../../config/db";
 import type { QueryResult } from "pg";
 
 export const eventCreateService = async (

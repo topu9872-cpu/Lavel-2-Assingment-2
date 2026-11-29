@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
-import { globalResponse } from "../utils/globalResponse";
-import { eventValidation } from "../validators/event.validators";
+import { globalResponse } from "../../utils/globalResponse";
+import { eventValidation } from "../../validators/event.validators";
 import {
   deleteEventService,
   eventCreateService,

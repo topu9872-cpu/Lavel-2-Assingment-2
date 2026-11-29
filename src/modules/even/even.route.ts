@@ -6,7 +6,7 @@ import {
   getEvetntByIdController,
   updateEventController,
 } from "./even.controller";
-import { varifyToken } from "../middleware/auth.middleware";
+import { varifyToken } from "../../middleware/auth.middleware";
 
 const router = Router();
 

@@ -44,7 +44,7 @@ export const getAllEventsController: RequestHandler = async (req, res) => {
     const sortBy = req.query.sortBy ? String(req.query.sortBy) : undefined;
 
     const result = await getAllEventsService(res, search, sortBy);
-    console.log(result);
+
     if (!("rowCount" in result)) return;
     if (result.rowCount === 0) {
       return globalResponse(res, "not found this item", 200, true, []);
@@ -119,7 +119,6 @@ export const deleteEventController: RequestHandler = async (req, res) => {
     }
 
     const result = await deleteEventService(eventId, organizer_id);
-    console.log(result);
     if (result.rowCount === 0) {
       return globalResponse(res, "Event not found", 404, false);
     }

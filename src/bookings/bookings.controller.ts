@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 import { globalResponse } from "../utils/globalResponse";
 import {
   bookingsCreateService,
+  cancelBookingsService,
   getSpasicUserBookingsService,
 } from "./bookings.service";
 import { bookingsValidation } from "../validators/bookings.validators";
@@ -57,7 +58,7 @@ export const getSpasicUserBookingsController: RequestHandler = async (
   res,
 ) => {
   try {
-    const attendee_id = 1 || (req as any).user.id;
+    const attendee_id = (req as any).user.id;
 
     const result = await getSpasicUserBookingsService(res, attendee_id);
     return globalResponse(
@@ -65,8 +66,36 @@ export const getSpasicUserBookingsController: RequestHandler = async (
       "Bookings retrieved successfully",
       200,
       true,
-      result.rows
+      result.rows,
     );
+  } catch (error: any) {
+    return globalResponse(res, error.massage, 500, false, []);
+  }
+};
+
+export const cancelBookingsController: RequestHandler = async (req, res) => {
+ 
+  try {
+    const {id}=req.params
+const user_id=1||(req as any).user.id
+     const result = await cancelBookingsService(res,user_id,Number(id));
+     if(!('rowCount' in result)) return
+if(result.rowCount===0){
+     return globalResponse(
+    res,
+    "Not Found",
+    404,
+    false,
+
+  );
+}
+  return globalResponse(
+    res,
+    "Booking cancelled successfully",
+    200,
+    true,
+    result,
+  );
   } catch (error: any) {
     return globalResponse(res, error.massage, 500, false, []);
   }

@@ -77,3 +77,44 @@ export const getSpasicUserBookingsService = async (
     throw error;
   }
 };
+
+export const cancelBookingsService = async (
+  res: Response,
+  user_id: number,
+  id: number,
+) => {
+  try {
+    const booking = await pool.query(
+      `
+        SELECT status,attendee_id FROM bookings WHERE id=$1
+        `,
+      [id],
+    );
+
+    if (booking.rows[0].attendee_id !== user_id) {
+      return globalResponse(
+        res,
+        " booking belongs to another user ",
+        403,
+        false,
+      );
+    }
+    if (booking.rows[0].status === "cancelled") {
+      return globalResponse(res, "already cancelled", 409, false);
+    }
+    if (booking.rows.length === 0) {
+      return globalResponse(res, "Booking not found", 404, false);
+    }
+
+    const result = await pool.query(
+      `
+    UPDATE bookings SET status='cancelled' WHERE id=$1 AND attendee_id=$2 RETURNING *
+    `,
+      [id, user_id],
+    );
+
+    return result;
+  } catch (error: any) {
+    return globalResponse(res, error.massage, 500, false);
+  }
+};

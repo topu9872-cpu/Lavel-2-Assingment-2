@@ -1,10 +1,10 @@
 import { Router } from "express";
-import { bookingsCreateController, getSpasicUserBookingsController } from "./bookings.controller";
+import { bookingsCreateController, cancelBookingsController, getSpasicUserBookingsController } from "./bookings.controller";
 import  { varifyToken } from "../middleware/auth.middleware";
 
 const router=Router()
 router.post('/',varifyToken, bookingsCreateController)
-router.get('/',getSpasicUserBookingsController)
-// router.patch('/:id/cancel',)
+router.get('/',varifyToken,getSpasicUserBookingsController)
+router.patch('/:id/cancel',cancelBookingsController)
 
 export default router

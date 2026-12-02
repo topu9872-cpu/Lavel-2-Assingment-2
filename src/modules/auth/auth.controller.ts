@@ -18,16 +18,25 @@ export const userRegisterController: RequestHandler = async (req, res) => {
       );
     }
 
-    const result = await userRegisterService(res, validation.data);
-
+    const result = await userRegisterService( validation.data);
+console.log("Register result:", result);
     return globalResponse(
       res,
       "User registered successfully",
       201,
       true,
-      result,
+      result
     );
-  } catch (error) {
+  } catch (error:any) {
+      if (error.code === "23505") {
+    return globalResponse(
+      res,
+      "Email already exists",
+      409,
+      false,
+    );
+  }
+
     return globalResponse(res, "faild to registered user", 500, false, error);
   }
 };

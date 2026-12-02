@@ -81,41 +81,51 @@ export const updateEventService = async (
   id: number,
   organizer_id: number,
 ): Promise<QueryResult> => {
-  try {
-    const { title, description, category, date, location, total_seats, price } =
-      body;
+  const event = await pool.query(
+    `SELECT organizer_id FROM events WHERE id = $1`,
+    [id],
+  );
 
-    const result = await pool.query(
-      `
-  UPDATE events SET 
-  title=COALESCE($1, title),
-   description=COALESCE($2, description),
-    category=COALESCE($3, category), 
-    date=COALESCE($4, date),
-   location=COALESCE($5, location),
-    total_seats=COALESCE($6, total_seats),
-     price=COALESCE($7, price),
-     updated_at=CURRENT_TIMESTAMP
-     WHERE id=$8 AND organizer_id=$9
-     RETURNING *
-  `,
-      [
-        title ?? null,
-        description ?? null,
-        category ?? null,
-        date ?? null,
-        location ?? null,
-        total_seats ?? null,
-        price ?? null,
-        id,
-        organizer_id,
-      ],
-    );
-
-    return result;
-  } catch (error: any) {
-    throw error.message;
+  if (event.rows.length === 0) {
+    throw new Error("event not found");
   }
+
+  if (Number(event.rows[0].organizer_id) !== organizer_id) {
+    throw new Error("Forbidden");
+  }
+
+  // Update event
+  const { title, description, category, date, location, total_seats, price } =
+    body;
+
+  const result = await pool.query(
+    `
+    UPDATE events SET
+      title = COALESCE($1, title),
+      description = COALESCE($2, description),
+      category = COALESCE($3, category),
+      date = COALESCE($4, date),
+      location = COALESCE($5, location),
+      total_seats = COALESCE($6, total_seats),
+      price = COALESCE($7, price),
+      updated_at = CURRENT_TIMESTAMP
+    WHERE id = $8 AND organizer_id = $9
+    RETURNING *
+    `,
+    [
+      title ?? null,
+      description ?? null,
+      category ?? null,
+      date ?? null,
+      location ?? null,
+      total_seats ?? null,
+      price ?? null,
+      id,
+      organizer_id,
+    ],
+  );
+
+  return result;
 };
 
 export const deleteEventService = async (id: number, organizer_id: number) => {

@@ -5,25 +5,24 @@ import { comparePassword, hashPassword } from "../../utils/hashPassword";
 import { globalResponse } from "../../utils/globalResponse";
 import { jwtHelper, refreshToken } from "../../middleware/jwtHelper";
 
-export const userRegisterService = async (res: Response, body: User) => {
-  try {
-    const { name, email, password, role } = body;
-    const hashedPassword = await hashPassword(password);
+export const userRegisterService = async (body: User) => {
+  const { name, email, password, role = "attendee" } = body;
 
-    const result = await pool.query(
-      `
-        INSERT INTO users(
-       name, email, password, role
-        ) VALUES($1,$2,$3,$4)
-        `,
-      [name, email, hashedPassword, role],
-    );
-    return result;
-  } catch (error: any) {
-    return globalResponse(res, error.massage, 500, false, error);
-  }
+  const hashedPassword = await hashPassword(password);
+
+  const result = await pool.query(
+    `
+      INSERT INTO users (
+        name, email, password, role
+      )
+      VALUES ($1, $2, $3, $4)
+      RETURNING id, name, email, role, created_at, updated_at
+    `,
+    [name, email, hashedPassword, role],
+  );
+
+  return result.rows[0];
 };
-
 export const userLoginService = async (res: Response, body: any) => {
   try {
     const { email, password } = body;

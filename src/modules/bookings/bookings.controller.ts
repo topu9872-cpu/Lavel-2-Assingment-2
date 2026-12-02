@@ -77,8 +77,8 @@ export const cancelBookingsController: RequestHandler = async (req, res) => {
  
   try {
     const {id}=req.params
-const user_id=1||(req as any).user.id
-     const result = await cancelBookingsService(res,user_id,Number(id));
+const user_id=(req as any).user.id
+     const result = await cancelBookingsService(user_id,Number(id));
      if(!('rowCount' in result)) return
 if(result.rowCount===0){
      return globalResponse(
@@ -96,7 +96,27 @@ if(result.rowCount===0){
     true,
     result,
   );
-  } catch (error: any) {
-    return globalResponse(res, error.massage, 500, false, []);
+} catch (error: any) {
+    if (error.message === "Booking not found") {
+      return globalResponse(res, "Booking not found", 404, false);
+    }
+
+    if (error.message === "Forbidden") {
+      return globalResponse(
+        res,
+        "You are not authorized to cancel this booking",
+        403,
+        false,
+      );
+    }
+
+    if (error.message === "Already cancelled") {
+      return globalResponse(res, "Booking already cancelled", 409, false);
+    }
+
+    console.error("CANCEL BOOKING ERROR:", error);
+
+    return globalResponse(res, "Internal server error", 500, false);
   }
+
 };

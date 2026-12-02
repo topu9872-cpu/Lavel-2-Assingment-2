@@ -1,17 +1,19 @@
-import type { RequestHandler } from "express";
-import config from "../config/env";
 import { globalResponse } from "../utils/globalResponse";
-import jwt from "jsonwebtoken";
+import type { RequestHandler } from "express";
+import jwt from 'jsonwebtoken'
+import config from "../config/env";
+export const varifyToken: RequestHandler = (req, res, next) => {
+  const authHeader = req.headers.authorization;
 
-export const varifyToken: RequestHandler = async (req, res, next) => {
+  const token = authHeader?.startsWith("Bearer ")
+    ? authHeader.split(" ")[1]
+    : undefined;
+
+  if (!token) {
+    return globalResponse(res, "Token required", 401, false);
+  }
+
   try {
-    const authHeader = req.headers.authorization;
-
-    const token = authHeader?.split(" ")[1];
-    if (!token) {
-      return globalResponse(res, "Token required", 401, false);
-    }
-
     const decoded = jwt.verify(token, config.JWT as string);
 
     if (typeof decoded === "string") {
@@ -23,8 +25,15 @@ export const varifyToken: RequestHandler = async (req, res, next) => {
       role: String(decoded.role),
     };
 
-    next();
+    return next();
   } catch (error) {
-    return globalResponse(res, "faild to login user", 500, false, error);
+    if (
+      error instanceof Error &&
+      ["JsonWebTokenError", "TokenExpiredError", "NotBeforeError"].includes(error.name)
+    ) {
+      return globalResponse(res, "Invalid or expired token", 401, false);
+    }
+
+    return globalResponse(res, "Internal server error", 500, false);
   }
 };

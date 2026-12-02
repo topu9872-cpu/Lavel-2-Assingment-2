@@ -93,8 +93,6 @@ export const updateEventService = async (
   if (Number(event.rows[0].organizer_id) !== organizer_id) {
     throw new Error("Forbidden");
   }
-
-  // Update event
   const { title, description, category, date, location, total_seats, price } =
     body;
 
